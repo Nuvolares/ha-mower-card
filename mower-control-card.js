@@ -5,7 +5,7 @@
  * the integration's public entities and services.
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const DOMAIN = "lymow";
 const M_PER_DEG_LAT = 110540;
 const M_PER_DEG_LON = 111320;
@@ -212,8 +212,10 @@ ha-card { overflow: hidden; padding-bottom: 8px; }
 
 .map-wrap { position: relative; margin: 4px 12px; border-radius: 14px; overflow: hidden;
   background: var(--secondary-background-color); min-height: 120px; }
-/* Inline: whole map scaled to --map-scale of the card width. */
-.map-inner { position: relative; width: var(--map-scale, 50%); margin: 0 auto; padding: 8px 0; }
+/* Inline: a box of exactly map_height px; the whole map is fitted inside it and centred. */
+.map-fit { height: var(--map-h, 220px); display: flex; align-items: center; justify-content: center; }
+.map-inner { position: relative; width: min(100%, calc(var(--map-h, 220px) * var(--map-aspect, 1))); }
+.map-section.open .map-fit { height: auto; }
 .map-inner svg { display: block; width: 100%; height: auto; aspect-ratio: var(--map-aspect, 1); touch-action: manipulation; }
 .map-section.popup-only:not(.open) { display: none; }
 .map-section:not(.open) .popup-head, .map-section:not(.open) .popup-actions { display: none; }
@@ -329,7 +331,7 @@ class MowerControlCard extends Base {
     this._config = {
       show_map: true,
       map_display: "inline",
-      map_size: 50,
+      map_height: 220,
       map_rotation: 0,
       show_mowed: true,
       show_settings: true,
@@ -490,18 +492,19 @@ class MowerControlCard extends Base {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     const c = this._config;
     const root = this.shadowRoot;
-    const size = Math.max(20, Math.min(100, Number(c.map_size) || 50));
+    // Inline the map always takes map_height px, whatever its shape, so several cards line up.
+    const mapH = Math.max(80, Math.min(1000, Number(c.map_height) || 220));
     root.innerHTML = `
       <style>${STYLE}</style>
       <ha-card>
         <div class="head"></div>
         <div class="alert" hidden></div>
         ${c.show_map ? `<div class="map-backdrop" data-action="popup-close" hidden></div>
-        <div class="map-section${this._popupOnly ? " popup-only" : ""}" style="--map-scale:${size}%">
+        <div class="map-section${this._popupOnly ? " popup-only" : ""}" style="--map-h:${mapH}px">
           <div class="popup-head"><span class="name">Map</span>
             <button class="icon-btn" data-action="popup-close" title="Close"><ha-icon icon="mdi:close"></ha-icon></button></div>
           <div class="map-wrap">
-            <div class="map-inner"><svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+            <div class="map-fit"><div class="map-inner"><svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div></div>
             <div class="map-stats"></div>
             <button class="map-btn" data-action="popup-open" title="Open large map"><ha-icon icon="mdi:arrow-expand"></ha-icon></button>
             <div class="map-empty" hidden></div>
@@ -951,7 +954,7 @@ const SCHEMA = [
           },
         },
       },
-      { name: "map_size", selector: { number: { min: 20, max: 100, step: 5, mode: "slider", unit_of_measurement: "%" } } },
+      { name: "map_height", selector: { number: { min: 80, max: 800, step: 10, mode: "box", unit_of_measurement: "px" } } },
       { name: "map_rotation", selector: { number: { min: 0, max: 345, step: 15, mode: "slider", unit_of_measurement: "°" } } },
       { name: "show_mowed", selector: { boolean: {} } },
     ],
@@ -974,7 +977,7 @@ const LABELS = {
   entity: "Lawn mower",
   title: "Title (optional)",
   map_display: "Map",
-  map_size: "Map size on the card",
+  map_height: "Map height on the card",
   map_rotation: "Rotate map",
   show_mowed: "Show mowed area",
   show_map: "Map",
@@ -990,7 +993,7 @@ class MowerControlCardEditor extends Base {
     this._config = {
       show_map: true,
       map_display: "inline",
-      map_size: 50,
+      map_height: 220,
       map_rotation: 0,
       show_mowed: true,
       show_settings: true,

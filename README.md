@@ -5,7 +5,7 @@ A Lovelace card for robot lawn mowers that run on the [Lymow](https://github.com
 ## Features
 
 - **Zone map** drawn from the integration's GeoJSON: lawn zones (labelled), no-go zones, the area already mowed this session, the dock, and the live mower position with its heading.
-  - On the card the whole map is scaled to `map_size` % (default 50 %). The expand button opens it large in a popup with its own Mow / Stop / Dock buttons; `map_display: popup` hides the map and adds a **Map** button instead.
+  - On the card the whole map is fitted into a box `map_height` pixels tall (default 220), whatever its shape, so several cards line up. The expand button opens it large in a popup with its own Mow / Stop / Dock buttons; `map_display: popup` hides the map and adds a **Map** button instead.
   - `map_rotation` turns the map so it matches how you look at your garden.
   - Session mowed area, duration and progress sit on top of the map.
 - **Zones:** tap zones on the map or in the chip row (numbered in the order you pick them). The main button then reads "Mow 2 zones" (`lymow.start_zones`); with nothing selected it is "Mow all".
@@ -38,7 +38,7 @@ entity: lawn_mower.my_lymow
 # optional:
 title: Garden
 map_display: inline        # inline = scaled map on the card, popup = only a Map button
-map_size: 50               # inline map size in %
+map_height: 220            # map height on the card, in pixels
 map_rotation: 0            # degrees, counter-clockwise
 show_mowed: true           # shade the area mowed this session
 show_settings: true
