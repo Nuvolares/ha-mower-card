@@ -1,0 +1,6 @@
+{
+  "name": "Mower Control Card",
+  "filename": "mower-control-card.js",
+  "homeassistant": "2025.1.0",
+  "render_readme": true
+}
